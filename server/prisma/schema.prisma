@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String               @id @default(cuid())
+  email        String?              @unique
+  phone        String?              @unique
+  passwordHash String?
+  sessionVersion Int                @default(0)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  profile      CreatorProfile?
+  website      WebsiteConfiguration?
+  bookingSettings BookingSettings?
+  availability BookingAvailability?
+  resetTokens  PasswordResetToken[]
+  bookings     Booking[]
+  demoBookingsInitializedAt DateTime? @db.Timestamptz(3)
+}
+
+model CreatorProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  firstName String
+  lastName  String
+  username  String   @unique
+  photoPath String?
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WebsiteConfiguration {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  color     String
+  font      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BookingSettings {
+  id                     String   @id @default(cuid())
+  userId                 String   @unique
+  availabilityConfigured Boolean  @default(false)
+  pricingConfigured      Boolean  @default(false)
+  aiBrandCallsEnabled    Boolean  @default(false)
+  videoPriceMinorUnits   Int?
+  voicePriceMinorUnits   Int?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BookingAvailability {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  timezone      String
+  breakMinutes  Int      @default(15)
+  noticeHours   Int      @default(24)
+  bookAheadDays Int      @default(30)
+  demoRangesInitialized Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days          WeeklyAvailability[]
+  unavailableRanges UnavailableDateRange[]
+}
+
+model UnavailableDateRange {
+  id                    String              @id @default(cuid())
+  bookingAvailabilityId String
+  startDate             DateTime            @db.Date
+  endDate               DateTime            @db.Date
+  note                  String?
+  bookingAvailability   BookingAvailability @relation(fields: [bookingAvailabilityId], references: [id], onDelete: Cascade)
+
+  @@index([bookingAvailabilityId, startDate])
+}
+
+model WeeklyAvailability {
+  id                    String                 @id @default(cuid())
+  bookingAvailabilityId String
+  dayOfWeek             Int
+  isEnabled             Boolean
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  bookingAvailability   BookingAvailability    @relation(fields: [bookingAvailabilityId], references: [id], onDelete: Cascade)
+  intervals             AvailabilityInterval[]
+
+  @@unique([bookingAvailabilityId, dayOfWeek])
+}
+
+model AvailabilityInterval {
+  id                   String             @id @default(cuid())
+  weeklyAvailabilityId String
+  startMinute          Int
+  endMinute            Int
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  weeklyAvailability   WeeklyAvailability @relation(fields: [weeklyAvailabilityId], references: [id], onDelete: Cascade)
+
+  @@index([weeklyAvailabilityId])
+}
+
+enum BookingParticipantType {
+  FAN
+  BRAND
+}
+
+enum BookingCallType {
+  VIDEO
+  VOICE
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+
+enum BookingPaymentStatus {
+  HELD
+  RELEASED
+  REFUNDED
+}
+
+enum CallNotificationType {
+  UPCOMING
+  LIVE
+}
+
+model BookingParticipant {
+  id              String @id @default(cuid())
+  displayName     String
+  username        String
+  avatarUrl       String?
+  participantType BookingParticipantType
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+  bookings        Booking[]
+}
+
+model Booking {
+  id                 String @id @default(cuid())
+  creatorId          String
+  participantId      String
+  callType           BookingCallType
+  durationMinutes    Int
+  scheduledStartAt   DateTime @db.Timestamptz(3)
+  scheduledEndAt     DateTime @db.Timestamptz(3)
+  amountMinorUnits   Int
+  currency           String @default("INR")
+  status             BookingStatus @default(PENDING)
+  participantMessage String?
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+  creator            User @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  participant        BookingParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  payment            BookingPayment?
+  events             BookingEvent[]
+  notificationPreferences CallNotificationPreference[]
+
+  @@index([creatorId, status, scheduledStartAt])
+  @@index([creatorId, participantId, scheduledStartAt])
+}
+
+model CallNotificationPreference {
+  id          String               @id @default(cuid())
+  bookingId   String
+  type        CallNotificationType
+  remindAt    DateTime?            @db.Timestamptz(3)
+  dismissedAt DateTime?            @db.Timestamptz(3)
+  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @db.Timestamptz(3)
+  booking     Booking              @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, type])
+}
+
+model BookingPayment {
+  id               String @id @default(cuid())
+  bookingId        String @unique
+  status           BookingPaymentStatus
+  amountMinorUnits Int
+  currency         String @default("INR")
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+  booking          Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+// Immutable record of status changes and simulated payment movements.
+model BookingEvent {
+  id               String        @id @default(cuid())
+  bookingId        String
+  operationId      String
+  kind             String
+  fromStatus       BookingStatus?
+  toStatus         BookingStatus?
+  amountMinorUnits Int?
+  currency         String?
+  reason           String?
+  message          String?
+  includeBookingLink Boolean?
+  undoExpiresAt    DateTime?     @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  booking          Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, createdAt])
+  @@index([operationId])
+}
+
+model OTPChallenge {
+  id         String    @id @default(cuid())
+  phone      String    @unique
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  lastSentAt DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

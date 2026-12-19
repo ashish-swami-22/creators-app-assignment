@@ -1,0 +1,112 @@
+/* Provisional application design values; verify against Figma. */
+:root {
+  color-scheme: light;
+  --app-background: #fafafa;
+  --app-surface: #ffffff;
+  --app-surface-secondary: #f0efeb;
+  --app-surface-muted: #f5f5f5;
+  --app-primary: #18181b;
+  --app-primary-foreground: #ffffff;
+  --app-foreground: #18181b;
+  --app-text-secondary: #71717a;
+  --app-text-muted: #a1a1aa;
+  --app-border: #e4e4e7;
+  --app-input-background: #ffffff;
+  --app-disabled: #e4e4e7;
+  --app-disabled-foreground: #a1a1aa;
+  --app-accent: #5528ff;
+  --app-accent-foreground: #ffffff;
+  --app-error: #dc2626;
+  --app-success: #16a34a;
+  --app-warning: #d97706;
+  --app-image-placeholder: #d6d6d6;
+  --app-overlay: rgba(255, 255, 255, 0.65);
+
+  /* Creator website choices are independent of the application palette. */
+  --creator-theme-purple: #5528ff;
+  --creator-theme-charcoal: #27272a;
+  --creator-theme-orange: #f97316;
+  --creator-theme-red: #dc2626;
+
+  --font-geist: 'Geist Variable', sans-serif;
+  --font-figtree: 'Figtree Variable', sans-serif;
+  --font-dm-sans: 'DM Sans Variable', sans-serif;
+  --font-urbanist: 'Urbanist Variable', sans-serif;
+  --auth-modal-width: 560px;
+  --profile-modal-width: 440px;
+  --modal-padding: 48px;
+  --profile-modal-padding: 40px;
+  --input-height: 56px;
+  --button-height: 48px;
+  --standard-border-width: 1px;
+  --background-blur: 6px;
+}
+
+@theme inline {
+  --color-background: var(--app-background);
+  --color-surface: var(--app-surface);
+  --color-surface-secondary: var(--app-surface-secondary);
+  --color-surface-muted: var(--app-surface-muted);
+  --color-primary: var(--app-primary);
+  --color-primary-foreground: var(--app-primary-foreground);
+  --color-foreground: var(--app-foreground);
+  --color-text-secondary: var(--app-text-secondary);
+  --color-text-muted: var(--app-text-muted);
+  --color-border: var(--app-border);
+  --color-input-background: var(--app-input-background);
+  --color-disabled: var(--app-disabled);
+  --color-disabled-foreground: var(--app-disabled-foreground);
+  --color-accent: var(--app-accent);
+  --color-accent-foreground: var(--app-accent-foreground);
+  --color-error: var(--app-error);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-image-placeholder: var(--app-image-placeholder);
+  --color-overlay: var(--app-overlay);
+  --font-sans: var(--font-geist);
+  --font-creator-geist: var(--font-geist);
+  --font-creator-figtree: var(--font-figtree);
+  --font-creator-dm-sans: var(--font-dm-sans);
+  --font-creator-urbanist: var(--font-urbanist);
+}
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 44px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 58px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --spacing: 4px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-modal: 24px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-desktop: 1440px;
+  --breakpoint-2xl: 1536px;
+}

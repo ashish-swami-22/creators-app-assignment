@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-creators}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-creators_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-creators}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  backend:
+    build: ./server
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-creators}:${POSTGRES_PASSWORD:-creators_dev}@db:5432/${POSTGRES_DB:-creators}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-local-development-jwt-secret-change-before-production}
+      OTP_SECRET: ${OTP_SECRET:-local-development-otp-secret-change-before-production}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      UPLOAD_DIR: /app/uploads
+      DEMO_EMAIL: ${DEMO_EMAIL:-aanya@example.com}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@1234}
+    volumes:
+      - profile_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_BOOKING_BASE_URL: ${VITE_BOOKING_BASE_URL:-}
+    ports:
+      - '${APP_PORT:-8080}:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  profile_uploads:

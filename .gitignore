@@ -1,0 +1,22 @@
+node_modules
+/dist
+server/dist
+server/uploads
+*.local
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+
+# Local databases, uploads, test artifacts, logs and private keys
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+uploads/
+coverage/
+.cache/
+*.log
+*.pem
+*.key
