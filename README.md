@@ -118,4 +118,11 @@ The included Compose configuration is a development/demo stack, not a production
 
 Prisma's migration and seed paths are configured in `server/prisma.config.ts`.
 
+## Release status
+
+- GitHub repository: not created or pushed; GitHub authentication is unavailable in this environment. The local `main` branch contains the initial assignment commit.
+- Hosted application: not deployed. Render account access and managed database provisioning are required; a persistent upload disk may incur a charge.
+- Final checks after the backend Zod update: frontend lint/typecheck/build and 14 frontend tests passed; backend Prisma generation, typecheck/build and schema validation passed. Backend integration and lifecycle suites passed before the Zod update; a post-update Docker rebuild hit a Docker Desktop containerd metadata I/O error before containers could be recreated.
+- `npm audit` reports no root/frontend advisories. Backend Zod was upgraded to 4.6.7 and `sharp` to 0.35.6. Four high-severity advisories remain in Prisma 6.19 CLI/config dependency packages (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`); npm offers no compatible Prisma 6 fix. These packages are used for schema/configuration and migrations, not in the Express request handlers. Do not expose the service publicly until the host dependency/build policy and these findings have been reviewed.
+
 The supplied Figma design remains the visual reference. Some original preview artwork and small text were unavailable; reference-derived placeholders remain separate from persisted creator data.
