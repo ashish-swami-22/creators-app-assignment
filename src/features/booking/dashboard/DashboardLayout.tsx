@@ -60,14 +60,16 @@ function CreatorAvatar({
   profile: CreatorProfile;
   size?: 'small' | 'normal';
 }) {
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
   const initials =
     `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase();
   const dimensions = size === 'small' ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm';
 
-  return profile.photoUrl ? (
+  return profile.photoUrl && failedPhotoUrl !== profile.photoUrl ? (
     <img
       src={profile.photoUrl}
       alt=""
+      onError={() => setFailedPhotoUrl(profile.photoUrl)}
       className={`${dimensions} shrink-0 rounded-full object-cover`}
     />
   ) : (

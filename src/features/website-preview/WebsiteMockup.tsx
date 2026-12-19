@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { ChevronDown, Image as ImageIcon, Pin } from 'lucide-react';
 import cover from '../../assets/images/reference-cover.png';
 import type { CreatorProfile } from '../profile/profileStore';
 
 export function WebsiteMockup({ profile }: { profile: CreatorProfile }) {
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
   const name = `${profile.firstName} ${profile.lastName}`.trim();
+  const initials =
+    `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase();
   return (
     <div className="website-mockup" aria-label="Website preview">
       <style>{`
@@ -25,6 +29,7 @@ export function WebsiteMockup({ profile }: { profile: CreatorProfile }) {
         .wm-cover img { display: block; width: 100%; height: auto; }
         .wm-profile-body { position: relative; padding: 0 1.4em 1.3em; text-align: center; }
         .wm-avatar { display: block; position: relative; width: 7em; height: 7em; margin: -3.5em auto .5em; border: 2px solid var(--website-accent, #5528ff); border-radius: 50%; }
+        .wm-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--app-surface); color: var(--app-foreground); font-size: 2em; font-weight: 600; }
         .wm-profile h2 { display: flex; align-items: center; justify-content: center; gap: .3em; margin: 0; font-size: 1.45em; }
         .wm-profile h2 svg { width: .8em; height: .8em; }
         .wm-bio { margin: 1.2em 0; color: #696970; font-size: .95em; }
@@ -102,8 +107,21 @@ export function WebsiteMockup({ profile }: { profile: CreatorProfile }) {
               <img src={cover} alt="" />
             </div>
             <div className="wm-profile-body">
-              {profile.photoUrl && (
-                <img className="wm-avatar" src={profile.photoUrl} alt={name} />
+              {profile.photoUrl && failedPhotoUrl !== profile.photoUrl ? (
+                <img
+                  className="wm-avatar"
+                  src={profile.photoUrl}
+                  alt={name}
+                  onError={() => setFailedPhotoUrl(profile.photoUrl)}
+                />
+              ) : (
+                <div
+                  className="wm-avatar wm-avatar-fallback"
+                  role="img"
+                  aria-label={`${name} profile photo unavailable`}
+                >
+                  {initials || <ImageIcon aria-hidden="true" />}
+                </div>
               )}
               <h2>{name}</h2>
               <p className="wm-bio">
